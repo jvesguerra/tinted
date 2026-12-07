@@ -1,0 +1,13 @@
+%% Source: docs/user-flows.md sections 4 and 9.
+%% Needs decision: Undo availability after time, navigation, later actions or app closure.
+flowchart TD
+    A["New entry saved successfully"] --> B["Home shows Saved with Undo and Edit"]
+    B --> C{"User action"}
+    C -- "Undo while available" --> D["Attempt reversal of this saved entry only"]
+    D --> E{"Reversed?"}
+    E -- "No" --> F["Keep saved entry and totals consistent; show failure with retry"]
+    F --> D
+    E -- "Yes" --> G["Remove its contribution from date totals and goal credit once"]
+    G --> H["Home ready for another log"]
+    C -- "Edit" --> I["Open saved entry: use case 10"]
+    C -- "Continue or confirmation disappears" --> J["Entry remains saved and editable through History"]

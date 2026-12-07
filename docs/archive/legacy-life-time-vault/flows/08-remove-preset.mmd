@@ -1,0 +1,14 @@
+%% Source: docs/user-flows.md section 5. Do not infer deletion of historical entries.
+flowchart TD
+    A["Open preset management"] --> B["Select preset and choose Remove"]
+    B --> C["Attempt local preset removal"]
+    C --> D{"Removed?"}
+    D -- "No" --> E["Keep preset and show error with retry"]
+    E --> C
+    D -- "Yes" --> F["Preserve historical entry labels, totals and goal credit"]
+    F --> G{"Presets remain?"}
+    G -- "Yes" --> H["Show remaining presets"]
+    G -- "No" --> I["Show starter suggestions and Add preset"]
+    I --> J{"User choice"}
+    J -- "Add preset" --> K["See use case 06"]
+    J -- "Dismiss suggestions" --> L["Keep Add preset available without broader setup"]

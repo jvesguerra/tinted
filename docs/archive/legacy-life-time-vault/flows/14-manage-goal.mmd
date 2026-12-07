@@ -1,0 +1,19 @@
+%% Source: docs/user-flows.md section 7.
+%% Needs decision: target period and completion behavior. Goal removal/replacement is not specified.
+flowchart TD
+    A["Open existing goal card"] --> B["Show accumulated time from linked redirected entries"]
+    B --> C{"Target configured?"}
+    C -- "No" --> D["Show minutes or hours without percentage target"]
+    C -- "Yes" --> E["Also show progress toward target"]
+    D --> F{"Action"}
+    E --> F
+    F -- "Return" --> G["Home"]
+    F -- "Edit" --> H["Rename same goal or add, change or remove target"]
+    H --> I{"Save changes?"}
+    I -- "Cancel" --> B
+    I -- "Save" --> J["Validate and attempt local update"]
+    J --> K{"Updated?"}
+    K -- "No" --> L["Keep saved goal unchanged; retain form and explain issue"]
+    L --> H
+    K -- "Yes" --> M["Preserve existing linked entries and accumulated credit"]
+    M --> B

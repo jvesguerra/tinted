@@ -1,0 +1,10 @@
+%% Source: docs/user-flows.md sections 3 and 9.
+flowchart TD
+    A["Home"] --> B["Open local-storage information link"]
+    B --> C["Explain that entry values are user-reported estimates"]
+    B -- "Replay quick demo" --> H["Show isolated sample walkthrough; no entry or goal writes"]
+    H -- "Finish or Skip" --> B
+    C --> D["Explain that saved records are local to this device"]
+    D --> E["Explain absence of cloud backup and cross-device recovery in MVP"]
+    E --> F["Close information and return to home"]
+    F --> G["Preserve current records and logging preferences"]

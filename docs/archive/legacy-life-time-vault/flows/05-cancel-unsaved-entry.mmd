@@ -1,0 +1,10 @@
+%% Source: docs/user-flows.md section 4.
+flowchart TD
+    A["Cancel duration panel or details form"] --> B{"Unsaved form changes?"}
+    B -- "No" --> C["Close panel and return to prior context"]
+    B -- "Yes" --> D["Offer Keep editing or Discard changes"]
+    D -- "Keep editing" --> E["Restore form with all current values"]
+    D -- "Discard changes" --> F["Discard unsaved entry changes"]
+    F --> C
+    C --> G["Saved entries, totals and goal credit unchanged"]
+    G --> H["An explicitly saved inline preset remains separate from the canceled entry"]

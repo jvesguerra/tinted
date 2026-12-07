@@ -1,0 +1,26 @@
+%% Source: docs/user-flows.md section 6. Week-start and date-boundary rules need decision.
+flowchart TD
+    A{"Review entry point"}
+    A -- "Home top-bar Journal link" --> Q
+    Q -- "Empty: Show sample colors" --> T["Labeled display-only example; never saved or credited"]
+    T -- "Hide sample colors" --> Q
+    A -- "Home" --> B["Read today's recent entries and separate estimated totals"]
+    B --> P["Simple journal link card on restored icon-based Home"]
+    P -- "Open full journal" --> Q["History grid: fixed dates, scrolling notes and activity columns"]
+    Q -- "Select day" --> R["Read full entries and notes; spent and redirected estimates stay separate"]
+    R --> Q
+    Q -. "Prototype only" .-> S["Existing reporting days only; period rules remain postponed"]
+    A -- "History" --> C["Open current week"]
+    B -- "Tap entry" --> D["Open editable details: use case 10"]
+    B -- "Open History" --> C
+    C --> E["Choose day or week; move to previous or next period"]
+    E --> F{"Entries in selected period?"}
+    F -- "No" --> G["No entries recorded; offer logging action"]
+    F -- "Yes" --> H["Show date range, spent and redirected estimates, and goal-credited subset"]
+    H --> I{"Action"}
+    I -- "Tap entry" --> D
+    I -- "Explore equivalent" --> J["See use case 16"]
+    I -- "Change period" --> E
+    G -- "Change period" --> E
+    G -- "Log time" --> K["Return to home logging"]
+    D --> L["After edit or deletion, restore originating list and selected period"]

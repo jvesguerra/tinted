@@ -1,0 +1,18 @@
+%% Source: docs/user-flows.md sections 4 and 5. Name validation details need decision.
+flowchart TD
+    A{"Entry point"}
+    A -- "Home management or no presets" --> B["Choose Add preset"]
+    A -- "Entry form" --> C["Choose inline preset creation"]
+    B --> D["Enter name and optionally preferred duration"]
+    C --> D
+    D --> E{"Action"}
+    E -- "Cancel" --> F["Return to originating screen without creating preset"]
+    E -- "Save preset" --> G{"Preset valid?"}
+    G -- "No" --> H["Preserve values and explain correction"]
+    H --> D
+    G -- "Yes" --> I["Attempt local preset save"]
+    I --> J{"Saved?"}
+    J -- "No" --> K["Keep form and offer retry"]
+    K --> I
+    J -- "Yes" --> L["Show new preset at originating screen"]
+    L --> M["No log created; entry capture continues only if user chooses"]

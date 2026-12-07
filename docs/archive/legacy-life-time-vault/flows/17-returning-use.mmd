@@ -1,0 +1,11 @@
+%% Source: docs/user-flows.md section 9.
+%% Needs decision: platform persistence guarantees and unavailable-data recovery.
+flowchart TD
+    A["Reopen app, including after a gap"] --> B["Load saved local records and preferences"]
+    B --> C{"Local data available?"}
+    C -- "Yes" --> D["Restore presets, entries, optional goal and visible logging choices"]
+    D --> E["Show regular home without catch-up tasks or repeated setup"]
+    E --> F["Log, review, edit or explore normally"]
+    C -- "No" --> G["Needs decision: distinguish first launch, cleared data and storage failure"]
+    G --> H["Use first-use flow only for genuinely new or cleared local data"]
+    G --> I["For failure, report the problem; do not claim data was saved or reset"]

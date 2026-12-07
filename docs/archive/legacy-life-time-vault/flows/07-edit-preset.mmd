@@ -1,0 +1,17 @@
+%% Source: docs/user-flows.md section 5. Preferred-duration ordering needs decision.
+flowchart TD
+    A["Open management beside presets"] --> B["Select existing preset"]
+    B --> C["Rename or change preferred duration"]
+    C --> D{"Action"}
+    D -- "Cancel" --> E["Keep saved preset unchanged"]
+    D -- "Save" --> F{"Values valid?"}
+    F -- "No" --> G["Keep form and explain correction"]
+    G --> C
+    F -- "Yes" --> H["Attempt local update"]
+    H --> I{"Updated?"}
+    I -- "No" --> J["Keep saved preset unchanged; retain edits for retry"]
+    J --> H
+    I -- "Yes" --> K["Show updated preset and highlighted preferred duration"]
+    K --> L["Preserve historical labels, entries and totals; create no log"]
+    E --> M["Return to preset list"]
+    L --> M

@@ -1,0 +1,15 @@
+%% Source: docs/user-flows.md sections 1 and 4. Routine target: two taps when spent mode is already selected.
+flowchart TD
+    A["Home: Time spent visibly selected"] --> B["Tap preset"]
+    B --> C["Show duration choices with explicit spent-time save labels"]
+    C --> D["Tap duration to save with current date and time"]
+    D --> E["Save one local entry; guard against repeated submission"]
+    E --> F{"Saved?"}
+    F -- "No" --> G["Keep selection and show error with retry"]
+    G --> E
+    F -- "Yes" --> H["Update spent total; goal credit stays zero"]
+    H --> I["Return home: Saved with Undo and Edit"]
+    I --> J{"Next action"}
+    J -- "Undo" --> K["See use case 12"]
+    J -- "Edit" --> L["See use case 10"]
+    J -- "Continue" --> M["Home ready for another intentional log"]

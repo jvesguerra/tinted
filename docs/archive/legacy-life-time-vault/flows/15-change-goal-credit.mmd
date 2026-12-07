@@ -1,0 +1,15 @@
+%% Source: docs/user-flows.md sections 6 and 7. No partial allocation in MVP.
+flowchart TD
+    A["Open existing entry in Edit"] --> B{"Entry is redirected?"}
+    B -- "No" --> C["Spent entries cannot have goal credit"]
+    C --> D["Correct type through use case 10 only if entry meaning changes"]
+    B -- "Yes" --> E{"Goal exists?"}
+    E -- "No" --> F["Keep entry usable without goal credit; goal creation is optional"]
+    E -- "Yes" --> G["Explicitly select Toward goal or Without goal credit"]
+    G --> H["Save edited entry"]
+    H --> I{"Updated?"}
+    I -- "No" --> J["Keep saved association and totals unchanged; retain form for retry"]
+    J --> H
+    I -- "Yes" --> K["Add or remove full-duration goal association"]
+    K --> L["Recalculate goal total; redirected total unchanged"]
+    L --> M["Return to originating list and period"]

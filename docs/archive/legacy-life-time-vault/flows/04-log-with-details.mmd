@@ -1,0 +1,17 @@
+%% Source: docs/user-flows.md section 4. Currency, precision and date boundaries need decisions.
+flowchart TD
+    A["Open preset duration panel"] --> B["Choose Custom duration or Add details"]
+    B --> C["Form with explicit Save; no automatic duration save"]
+    C --> D["Enter category, positive duration, visible type and goal-credit choice"]
+    D --> E["Optionally add spending estimate, note or backdated date and time"]
+    E --> F{"Action"}
+    F -- "Cancel" --> G["See use case 05"]
+    F -- "Save" --> H{"Required values valid and date not in future?"}
+    H -- "No" --> I["Keep values and explain correction"]
+    I --> C
+    H -- "Yes" --> J["Attempt local save"]
+    J --> K{"Saved?"}
+    K -- "No" --> L["Preserve form and offer retry"]
+    L --> J
+    K -- "Yes" --> M["Update affected date totals and explicit goal credit"]
+    M --> N["Return home: Saved with Undo and Edit"]

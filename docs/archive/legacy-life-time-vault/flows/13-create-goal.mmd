@@ -1,0 +1,19 @@
+%% Source: docs/user-flows.md sections 3 and 7. Target validation details need decision.
+flowchart TD
+    A{"Entry point"}
+    A -- "Optional invitation after first log" --> B{"Choose a goal or Later?"}
+    B -- "Later" --> C["Dismiss invitation; logging remains available"]
+    A -- "Goal card with no goal" --> D["Choose a goal"]
+    B -- "Choose a goal" --> D
+    D --> E["Enter label; optionally add time target under details"]
+    E --> F{"Action"}
+    F -- "Cancel" --> G["Return without creating goal; keep logging usable"]
+    F -- "Save" --> H{"Values valid?"}
+    H -- "No" --> I["Keep values and explain correction"]
+    I --> E
+    H -- "Yes" --> J["Attempt local goal save"]
+    J --> K{"Saved?"}
+    K -- "No" --> L["Retain form and offer retry"]
+    L --> J
+    K -- "Yes" --> M["Show goal card with zero credited time; no retroactive links"]
+    M --> N["New or edited redirected entries can explicitly link to this goal"]

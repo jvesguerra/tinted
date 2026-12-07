@@ -1,0 +1,17 @@
+%% Source: docs/user-flows.md sections 6 and 9.
+%% Needs decision: Undo lifetime, successive actions, navigation and app-close recovery policy.
+flowchart TD
+    A["Open an existing entry"] --> B["Choose Delete"]
+    B --> C["Attempt local deletion"]
+    C --> D{"Deleted?"}
+    D -- "No" --> E["Keep entry and totals unchanged; show error with retry"]
+    E --> C
+    D -- "Yes" --> F["Remove entry contribution; preserve its preset"]
+    F --> G["Return to originating list and period; offer Undo"]
+    G --> H{"Undo requested while available?"}
+    H -- "Yes" --> I["Attempt restoration of the same entry and original credit"]
+    I --> J{"Restored?"}
+    J -- "No" --> K["Keep deleted state consistent; report failure and offer retry"]
+    K --> I
+    J -- "Yes" --> L["Restore totals exactly once; entry is editable again"]
+    H -- "No" --> M["Needs decision: deletion recovery after Undo ends or app closes"]

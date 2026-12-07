@@ -1,0 +1,17 @@
+%% Source: docs/user-flows.md section 3. Status: approved direction.
+flowchart TD
+    A["Open app for the first time"] --> B["Home with editable starter presets"]
+    B --> C["Show brief estimate and local-storage explanation without blocking"]
+    B -. "Optional About action" .-> T["Open sample demo on demand; never shown automatically"]
+    C --> D["Time spent visibly selected; no account or setup required"]
+    D --> E["Log using an existing preset and duration"]
+    E --> F{"Entry saved?"}
+    F -- "No" --> G["Keep input and offer retry"]
+    G --> E
+    F -- "Yes" --> H["Show Saved with Undo and Edit"]
+    H --> I{"Optional goal invitation"}
+    I -- "Choose a goal" --> J["Open goal creation: see use case 13"]
+    I -- "Later" --> K["Dismiss invitation; goal card stays available"]
+    J --> L["Return to usable home"]
+    K --> L
+    L --> M["Continue without repeating setup or a dismissed invitation"]

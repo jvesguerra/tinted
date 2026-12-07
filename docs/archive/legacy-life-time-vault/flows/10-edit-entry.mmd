@@ -1,0 +1,19 @@
+%% Source: docs/user-flows.md sections 6 and 7.
+flowchart TD
+    A["Tap recent or historical entry, or Edit after saving"] --> B["Open form with saved values and originating context"]
+    B --> C["Change category, duration, date, type, optional details or goal credit"]
+    C --> D{"Entry type"}
+    D -- "Time spent" --> E["Show removal of goal credit before saving"]
+    D -- "Time redirected" --> F["Show explicit goal-credit choice; no silent assignment on type change"]
+    E --> G{"Action"}
+    F --> G
+    G -- "Cancel" --> H["Keep editing or discard unsaved changes: use case 05"]
+    G -- "Save" --> I{"Values valid?"}
+    I -- "No" --> J["Retain form and show correction"]
+    J --> C
+    I -- "Yes" --> K["Attempt local entry update"]
+    K --> L{"Updated?"}
+    L -- "No" --> M["Keep saved entry and totals consistent; retain edits for retry"]
+    M --> K
+    L -- "Yes" --> N["Recalculate old and new periods and affected goal credit"]
+    N --> O["Return to originating list and selected period"]

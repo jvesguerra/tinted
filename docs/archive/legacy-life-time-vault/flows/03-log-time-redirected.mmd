@@ -1,0 +1,18 @@
+%% Source: docs/user-flows.md sections 1, 4 and 7.
+%% Needs decision: exact redirection examples and initial remembered goal-credit default.
+flowchart TD
+    A["Home: select or retain visible Time redirected type"] --> B["Tap source preset"]
+    B --> C{"Goal exists?"}
+    C -- "No" --> D["Show redirected save labels without goal credit"]
+    C -- "Yes" --> E["Show visible Toward goal or Without goal credit choice"]
+    E --> F{"User's visible choice"}
+    F -- "Toward goal" --> G["Save label names goal; full duration will count"]
+    F -- "Without goal credit" --> D
+    G --> H["Tap labeled duration to save"]
+    D --> H
+    H --> I["Save one local redirected entry"]
+    I --> J{"Saved?"}
+    J -- "No" --> K["Preserve selection and offer retry"]
+    K --> I
+    J -- "Yes" --> L["Update redirected total and any explicitly selected goal credit once"]
+    L --> M["Home: Saved with Undo and Edit"]

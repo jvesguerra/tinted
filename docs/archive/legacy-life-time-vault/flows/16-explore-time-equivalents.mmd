@@ -1,0 +1,16 @@
+%% Source: docs/user-flows.md section 8.
+%% Needs decision: comparison set, formulas, rounding and invalid-assumption validation.
+flowchart TD
+    A["Read daily or weekly estimated summary"] --> B{"Summary type"}
+    B -- "Spent" --> C["Show Potential time equivalent"]
+    B -- "Redirected" --> D["Show Reported redirected time equivalent"]
+    C --> E["Tap Explore"]
+    D --> E
+    E --> F["Prefill exact total and selected period"]
+    F --> G["Adjust amount, total versus recurring daily basis, or comparison"]
+    G --> H["Inspect or edit assumptions"]
+    H --> I["Display illustrative result with period and estimate label"]
+    I --> J{"Next action"}
+    J -- "Explore another value" --> G
+    J -- "Return" --> K["Restore originating home or history context and period"]
+    K --> L["No entries created; no goal credit changed"]
