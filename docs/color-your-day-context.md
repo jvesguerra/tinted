@@ -49,11 +49,14 @@ Users can replay onboarding anytime from the **Areas** screen.
   - Create, rename, recolor, or remove Life Areas at any time.
   - Replay onboarding and view local-only storage info.
 
-## 4. Technical Architecture (Local-First Android)
+## 4. Technical Architecture (Local-First Android + Web Preview)
 
 - **Stack:** React Native (Expo), TypeScript, Expo Router, `expo-sqlite`, `react-native-reanimated` (respecting system reduced motion).
-- **Database:** Local SQLite (`color-your-day.db`, schema version 1):
-  - `app_metadata (key, value)` — onboarding state and initialization markers.
-  - `life_areas (id, name, color, sort_order, created_at, updated_at)` — user's color-coded life areas.
-  - `day_blocks (date_key, hour, area_id, updated_at)` — painted hourly blocks keyed by local `YYYY-MM-DD` and integer hour (`6..23`).
+- **Platform Persistence (`src/data/`):**
+  - **Native / Android (`createDefaultRepository.ts`, `database.ts`, `repository.ts`):** Local SQLite (`color-your-day.db`, schema version 1, `PRAGMA foreign_keys = ON`):
+    - `app_metadata (key, value)` — onboarding state and initialization markers.
+    - `life_areas (id, name, color, sort_order, created_at, updated_at)` — user's color-coded life areas.
+    - `day_blocks (date_key, hour, area_id, updated_at)` — painted hourly blocks keyed by local `YYYY-MM-DD` and integer hour (`6..23`).
+  - **Web Preview (`createDefaultRepository.web.ts`, `webRepository.ts`):** Browser `localStorage` fallback (`color_your_day_v1`) with an in-memory fallback when `window.localStorage` is unavailable, matching SQLite validation and cascade guardrails.
+- **Verification (`src/eval/`):** `evaluateColorYourDay()` verifies 8 domain and persistence invariants across both SQLite and web `localStorage` repositories, paired with end-to-end UI, restart persistence, and storage recovery tests (`npm run eval`).
 - **Design Language:** Clean, editorial high-contrast minimalism inspired by the reference slides—crisp white paper (`#FFFFFF`), soft warm surface (`#F7F7F5`), deep ink (`#111111`), subtle coral highlight (`#FAD4D4` / `#E53935`), and vivid, accessible area colors paired with text labels.
