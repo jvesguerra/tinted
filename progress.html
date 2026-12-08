@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Your Day — Project Progress & Ticket Board</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --paper: #ffffff;
+      --ink: #111111;
+      --ink-muted: #575752;
+      --ink-subtle: #8a8a82;
+      --border: #e6e5df;
+      --border-strong: #d0cfc7;
+      --coral-soft: #fad4d4;
+      --coral: #e53935;
+
+      /* Phase / Life-Area inspired colors */
+      --p1: #16a34a; /* Phase 1: v1 Core */
+      --p2: #0284c7; /* Phase 2: Quality & Polish */
+      --p3: #7c3aed; /* Phase 3: Steps 3-5 */
+      --p4: #ea580c; /* Phase 4: Steps 6-7 */
+      --p5: #0d9488; /* Phase 5: Supabase */
+      --p6: #db2777; /* Phase 6: Vercel & Android */
+
+      /* Status colors */
+      --s-done-bg: #dcfce7;
+      --s-done-fg: #166534;
+      --s-progress-bg: #dbeafe;
+      --s-progress-fg: #1e40af;
+      --s-next-bg: #fef3c7;
+      --s-next-fg: #92400e;
+      --s-planned-bg: #f3e8ff;
+      --s-planned-fg: #6b21a8;
+      --s-postponed-bg: #f1f5f9;
+      --s-postponed-fg: #475569;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05);
+      --shadow-md: 0 8px 28px rgba(17, 17, 17, 0.09);
+      --shadow-lg: 0 20px 60px rgba(17, 17, 17, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dots {
+      display: grid;
+      grid-template-columns: repeat(2, 10px);
+      gap: 4px;
+    }
+
+    .brand-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: block;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--paper);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+      border-color: var(--ink-subtle);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background: #2b2b2b;
+      border-color: #2b2b2b;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    /* Holistic Summary Panel */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 2fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .big-pct {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .progress-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+
+    .kpi:hover {
+      border-color: var(--ink);
+    }
+
+    .kpi-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Phase roadmap strip */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .phases-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .phase-chip {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      text-align: left;
+    }
+
+    .phase-chip:hover {
+      background: var(--paper);
+      border-color: var(--border-strong);
+    }
+
+    .phase-chip.active {
+      background: var(--paper);
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+
+    .phase-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .phase-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .phase-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phase-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .phase-mini-bar {
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .phase-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      font-size: 0.88rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-subtle);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .toolbar select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .results-meta {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-left: auto;
+    }
+
+    /* Kanban Board View */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(250px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      align-items: start;
+    }
+
+    .column {
+      background: #efefe9;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 220px;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .column.drag-over {
+      background: #e6effa;
+      border-color: #2563eb;
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    .column.col-drag-over {
+      border-color: var(--ink);
+      background: #e7e6df;
+    }
+
+    .column.dragging-col {
+      opacity: 0.45;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .col-header:active {
+      cursor: grabbing;
+    }
+
+    .col-header:hover {
+      background: rgba(17, 17, 17, 0.04);
+    }
+
+    .col-grip {
+      color: var(--ink-subtle);
+      font-size: 0.85rem;
+      letter-spacing: -1px;
+      margin-right: 2px;
+    }
+
+    .col-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .col-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--paper);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 1px 8px;
+      color: var(--ink-muted);
+    }
+
+    .ticket-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 140px;
+    }
+
+    .ticket-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: grab;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .ticket-card:active {
+      cursor: grabbing;
+    }
+
+    .ticket-card.dragging {
+      opacity: 0.4;
+      transform: scale(0.98);
+    }
+
+    .ticket-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .ticket-card.selected {
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    .ticket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .ticket-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .priority-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.03em;
+    }
+
+    .p-P0 { background: #fee2e2; color: #991b1b; }
+    .p-P1 { background: #ffedd5; color: #9a3412; }
+    .p-P2 { background: #e0f2fe; color: #075985; }
+    .p-P3 { background: #f1f5f9; color: #475569; }
+
+    .ticket-title {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .ticket-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 600;
+    }
+
+    .ac-progress {
+      margin-left: auto;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Table / List View */
+    .table-wrap {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr.ticket-row {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    tr.ticket-row:hover {
+      background: #fafaf7;
+    }
+
+    tr.phase-group-row td {
+      background: #f3f3ee;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+      padding: 9px 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .st-done { background: var(--s-done-bg); color: var(--s-done-fg); }
+    .st-in_progress { background: var(--s-progress-bg); color: var(--s-progress-fg); }
+    .st-next_up { background: var(--s-next-bg); color: var(--s-next-fg); }
+    .st-planned { background: var(--s-planned-bg); color: var(--s-planned-fg); }
+    .st-postponed { background: var(--s-postponed-bg); color: var(--s-postponed-fg); }
+
+    /* Single-Ticket Inspector Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.35);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(620px, 100vw);
+      height: 100%;
+      background: var(--paper);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+    }
+
+    .drawer-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-id-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .drawer-title {
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .drawer-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .drawer-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-field label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .control-field select, .control-field .static-val {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--paper);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .control-field .static-val {
+      border-color: transparent;
+      background: transparent;
+      padding-left: 0;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section h3 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .section p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .checklist li.checked {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+      background: #f3faf5;
+      border-color: #cdebd6;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--p1);
+      cursor: pointer;
+    }
+
+    .file-list, .dep-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .file-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--ink);
+    }
+
+    .dep-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--paper);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .dep-btn:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--paper);
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--ink-subtle);
+      font-size: 0.84rem;
+    }
+
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--paper);
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-dots" aria-hidden="true">
+          <span style="background: var(--p1)"></span>
+          <span style="background: var(--p2)"></span>
+          <span style="background: var(--p3)"></span>
+          <span style="background: var(--p4)"></span>
+        </div>
+        <div>
+          <h1>Color Your Day — Project Progress</h1>
+          <p>Holistic roadmap &amp; ticket-level singularity tracker (Repo: <code>jvesguerra/tinted</code>)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="tablist" aria-label="View mode">
+          <button id="viewBoardBtn" class="active" role="tab" aria-selected="true">Board View</button>
+          <button id="viewTableBtn" role="tab" aria-selected="false">List View</button>
+        </div>
+        <button class="btn" id="exportBtn" title="Download current ticket state as JSON">Export JSON</button>
+        <button class="btn" id="resetBtn" title="Reset local edits back to default snapshot">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Holistic Overview -->
+    <section class="summary-grid" aria-label="Project overview">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Overall Progress</h2>
+          <span class="big-pct" id="overallPct">0%</span>
+        </div>
+        <div class="progress-bar" id="overallBar" aria-label="Status distribution bar"></div>
+        <div class="kpi-row" id="kpiRow"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Roadmap Phases (Click to filter)</h2>
+          <span style="font-size: 0.78rem; color: var(--ink-muted);">Click any ticket for single-ticket focus</span>
+        </div>
+        <div class="phases-grid" id="phasesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="toolbar" aria-label="Ticket filters">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search ticket ID (CYD-012), title, file path, or tag..." />
+      </div>
+
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="all">All Statuses</option>
+        <option value="postponed">Postponed (Last)</option>
+        <option value="planned">Planned (Post-v1)</option>
+        <option value="next_up">Next Up</option>
+        <option value="in_progress">In Progress</option>
+        <option value="done">Done</option>
+      </select>
+
+      <select id="priorityFilter" aria-label="Filter by priority">
+        <option value="all">All Priorities</option>
+        <option value="P0">P0 — Critical</option>
+        <option value="P1">P1 — High</option>
+        <option value="P2">P2 — Medium</option>
+        <option value="P3">P3 — Later</option>
+      </select>
+
+      <button class="btn" id="clearFiltersBtn">Clear Filters</button>
+      <span class="results-meta" id="resultsMeta"></span>
+    </section>
+
+    <!-- Main View Mount -->
+    <section id="viewMount" aria-live="polite"></section>
+  </main>
+
+  <!-- Single-Ticket Focus Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-nav">
+          <button class="btn" id="prevTicketBtn" title="Previous ticket (Left Arrow)">← Prev</button>
+          <button class="btn" id="nextTicketBtn" title="Next ticket (Right Arrow)">Next →</button>
+          <span style="font-size: 0.76rem; color: var(--ink-muted); margin-left: 4px;">
+            <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Esc</span>
+          </span>
+        </div>
+        <button class="btn" id="closeDrawerBtn">Close ✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "color_your_day_progress_v1";
+    const ORDER_STORAGE_KEY = "color_your_day_status_order_v1";
+
+    const PHASES = [
+      { id: "P1", name: "Phase 1 · v1 Core (Steps 1–2)", color: "var(--p1)", short: "v1 Core" },
+      { id: "P2", name: "Phase 2 · Quality & v1 Polish", color: "var(--p2)", short: "Quality & Polish" },
+      { id: "P3", name: "Phase 3 · Core System (Steps 3–5)", color: "var(--p3)", short: "Steps 3–5" },
+      { id: "P4", name: "Phase 4 · Reflections (Steps 6–7)", color: "var(--p4)", short: "Steps 6–7" },
+      { id: "P5", name: "Phase 5 · Supabase & Sync", color: "var(--p5)", short: "Supabase" },
+      { id: "P6", name: "Phase 6 · Vercel & Android Deploy", color: "var(--p6)", short: "Deploy (Last)" }
+    ];
+
+    const STATUSES = [
+      { id: "postponed", label: "Postponed (Last)", color: "#64748b" },
+      { id: "planned", label: "Planned (Post-v1)", color: "#7c3aed" },
+      { id: "next_up", label: "Next Up", color: "#d97706" },
+      { id: "in_progress", label: "In Progress", color: "#2563eb" },
+      { id: "done", label: "Done", color: "#16a34a" }
+    ];
+
+    const DEFAULT_TICKETS = [
+      // PHASE 1: v1 Core (Steps 1–2)
+      {
+        id: "CYD-001",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "M",
+        platform: "Shared",
+        title: "Local-first storage & platform repositories (SQLite + Web)",
+        summary: "Implement platform-resolved persistence using expo-sqlite on Android (color-your-day.db with foreign keys) and localStorage with in-memory fallback on Web.",
+        files: [
+          "src/data/createDefaultRepository.ts",
+          "src/data/createDefaultRepository.web.ts",
+          "src/data/database.ts",
+          "src/data/repository.ts",
+          "src/data/webRepository.ts"
+        ],
+        dependencies: [],
+        tags: ["sqlite", "localStorage", "architecture"],
+        acceptance: [
+          { text: "Tables app_metadata, life_areas, and day_blocks created with PRAGMA foreign_keys = ON", done: true },
+          { text: "Web repository mirrors SQLite validation and cascade rules", done: true },
+          { text: "Graceful in-memory fallback when localStorage is unavailable or corrupted", done: true }
+        ],
+        notes: "Schema v1 is verified and maps cleanly 1:1 to Postgres tables when Supabase is added in Phase 5."
+      },
+      {
+        id: "CYD-002",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "S",
+        platform: "Shared",
+        title: "Local-timezone date utilities & weekly balance analytics",
+        summary: "Compute YYYY-MM-DD date keys strictly in local timezone (never UTC slicing) and derive daily/weekly hour breakdowns and missing-color insights.",
+        files: [
+          "src/domain/dates.ts",
+          "src/domain/analytics.ts",
+          "src/domain/dates.test.ts",
+          "src/domain/analytics.test.ts"
+        ],
+        dependencies: [],
+        tags: ["dates", "analytics", "unit-tests"],
+        acceptance: [
+          { text: "date_key always reflects local calendar date across timezone boundaries", done: true },
+          { text: "Mon–Sun week window calculation works consistently", done: true },
+          { text: "Missing life areas for the week are detected accurately", done: true }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-003",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "M",
+        platform: "Shared",
+        title: "Guided 3-step onboarding flow (Welcome, Name Areas, Pick Colors)",
+        summary: "First-launch onboarding that gets users coloring in under a minute: Welcome preview (+ Skip with defaults), Name Your Life Areas, and Give Each Area a Color.",
+        files: [
+          "src/features/onboarding/OnboardingFlow.tsx",
+          "src/features/onboarding/OnboardingFlow.test.tsx",
+          "src/app/onboarding.tsx"
+        ],
+        dependencies: ["CYD-001"],
+        tags: ["onboarding", "step-1", "step-2"],
+        acceptance: [
+          { text: "Welcome step includes one-glance mini week preview and Skip with defaults", done: true },
+          { text: "Users can toggle, rename, or add custom Life Areas", done: true },
+          { text: "10 accessible color swatches with live day-palette preview", done: true },
+          { text: "Replayable anytime from the Areas screen", done: true }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-004",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "M",
+        platform: "Shared",
+        title: "Day Color Canvas (6 AM – 11 PM tap-to-paint hourly grid)",
+        summary: "Frictionless daily canvas with 7-day dot strip, < Today > navigation, sticky Life Area brush bar + Erase, proportional daily summary bar, and one-tap paint/clear hourly blocks.",
+        files: [
+          "src/features/calendar/DayColorCanvas.tsx",
+          "src/features/calendar/DayColorCanvas.test.tsx"
+        ],
+        dependencies: ["CYD-001", "CYD-002"],
+        tags: ["day-view", "ui", "step-2"],
+        acceptance: [
+          { text: "Tapping an hour slot paints it with the active area color", done: true },
+          { text: "Tapping an hour with the same color clears it in one tap", done: true },
+          { text: "Color is always paired with readable text labels and >= 48px touch targets", done: true }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-005",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "M",
+        platform: "Shared",
+        title: "Week Glance View & supportive missing-color callout",
+        summary: "Side-by-side 7-day color grid where tapping any day opens it in Day view, paired with per-area weekly hour totals and a gentle 'Not on your week yet' insight.",
+        files: [
+          "src/features/calendar/WeekGlanceView.tsx"
+        ],
+        dependencies: ["CYD-002", "CYD-004"],
+        tags: ["week-view", "analytics", "tone"],
+        acceptance: [
+          { text: "7-day color columns show the whole week at a glance", done: true },
+          { text: "Tapping any day column switches directly to that day in Day view", done: true },
+          { text: "Missing colors are framed supportively with zero guilt or streak shaming", done: true }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-006",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "S",
+        platform: "Shared",
+        title: "Life Areas Manager (CRUD + guard last area + replay setup)",
+        summary: "Dedicated screen to create, rename, recolor, and delete Life Areas while protecting against deleting the final remaining area.",
+        files: [
+          "src/features/areas/AreasManager.tsx",
+          "src/app/areas.tsx"
+        ],
+        dependencies: ["CYD-001"],
+        tags: ["areas", "crud", "step-1"],
+        acceptance: [
+          { text: "Create, rename, recolor, and delete Life Areas", done: true },
+          { text: "Deleting the last remaining Life Area is prevented", done: true },
+          { text: "Includes Replay onboarding action and local-only storage notice", done: true }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-007",
+        phase: "P1",
+        status: "done",
+        priority: "P0",
+        size: "S",
+        platform: "Shared",
+        title: "Expo Router shell & optimistic ColorYourDayProvider",
+        summary: "Focused stack navigation (index Day|Week shell, areas, modal onboarding) backed by optimistic UI state updates.",
+        files: [
+          "src/app/_layout.tsx",
+          "src/app/index.tsx",
+          "src/state/ColorYourDayProvider.tsx"
+        ],
+        dependencies: ["CYD-001", "CYD-003", "CYD-004", "CYD-005", "CYD-006"],
+        tags: ["navigation", "state"],
+        acceptance: [
+          { text: "Shows Onboarding on first open, then Day | Week shell on subsequent launches", done: true },
+          { text: "Optimistic updates keep tap-to-paint instantaneous", done: true }
+        ],
+        notes: ""
+      },
+
+      // PHASE 2: Quality, Eval & v1 Polish
+      {
+        id: "CYD-008",
+        phase: "P2",
+        status: "done",
+        priority: "P0",
+        size: "M",
+        platform: "Shared",
+        title: "Functional eval engine & end-to-end restart persistence suite",
+        summary: "Programmatic evaluateColorYourDay() verifying 8 domain & SQLite/web persistence invariants plus full UI/restart/recovery Jest tests.",
+        files: [
+          "src/eval/evaluateApp.ts",
+          "src/eval/app.eval.test.tsx",
+          "scripts/run-eval.mjs"
+        ],
+        dependencies: ["CYD-007"],
+        tags: ["testing", "eval", "ci"],
+        acceptance: [
+          { text: "npm run eval checks typecheck, lint, 8/8 invariants, and 5 Jest suites", done: true },
+          { text: "npm run eval:fast runs rapid functional regression checks", done: true }
+        ],
+        notes: "Currently passing 5 suites / 16 tests and 8/8 eval invariants."
+      },
+      {
+        id: "CYD-009",
+        phase: "P2",
+        status: "done",
+        priority: "P1",
+        size: "S",
+        platform: "Shared",
+        title: "Handoff docs, session reminder rule, and ticket progress board",
+        summary: "Keep handoff.md up to date, configure AGENTS.md to remind of pending items each session, and maintain progress.html for wide & ticket-level tracking.",
+        files: [
+          "handoff.md",
+          "AGENTS.md",
+          "progress.html",
+          "docs/progress-board-guide.md"
+        ],
+        dependencies: [],
+        tags: ["docs", "workflow"],
+        acceptance: [
+          { text: "AGENTS.md includes Session Start Reminder pointing to handoff.md", done: true },
+          { text: "progress.html provides left-to-right drag-and-drop Kanban board + single-ticket inspector", done: true },
+          { text: "docs/progress-board-guide.md documents how to replicate progress.html in other repos", done: true }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-025",
+        phase: "P2",
+        status: "done",
+        priority: "P1",
+        size: "M",
+        platform: "Shared",
+        title: "Drag-and-drop Life Area category painting onto hourly blocks",
+        summary: "Allow dragging any Life Area (or Erase) pill downward from the sticky brush bar onto an hour slot with a floating pill and live dashed drop preview.",
+        files: [
+          "src/features/calendar/DayColorCanvas.tsx",
+          "src/features/calendar/DayColorCanvas.test.tsx"
+        ],
+        dependencies: ["CYD-004"],
+        tags: ["ux", "drag-and-drop", "day-view"],
+        acceptance: [
+          { text: "Dragging a Life Area pill down shows a floating pill and highlights the hovered hour slot", done: true },
+          { text: "Dropping paints the target hour (or clears it when dragging Erase) while preserving tap-to-paint", done: true },
+          { text: "Unit tests cover findHourAtPoint and resolveDropAreaId, and npm run eval passes", done: true }
+        ],
+        notes: "Implemented with PanResponder + measureInWindow for cross-platform Web and Android support."
+      },
+      {
+        id: "CYD-010",
+        phase: "P2",
+        status: "next_up",
+        priority: "P1",
+        size: "M",
+        platform: "Web",
+        title: "Web preview & responsive layout polish (desktop + mobile web)",
+        summary: "Audit npm run web across narrow mobile and wide desktop viewports: center max-width container, crisp pointer/hover states, and keyboard accessibility.",
+        files: [
+          "src/app/index.tsx",
+          "src/features/calendar/DayColorCanvas.tsx",
+          "src/features/calendar/WeekGlanceView.tsx"
+        ],
+        dependencies: ["CYD-007"],
+        tags: ["web", "ux", "responsive"],
+        acceptance: [
+          { text: "Desktop browser centers content cleanly instead of over-stretching hour bars", done: false },
+          { text: "Hover and focus-visible states feel native on web", done: false },
+          { text: "npm run eval continues to pass with zero regressions", done: false }
+        ],
+        notes: "Great warm-up before building Steps 3–7, especially since Vercel web deployment is planned."
+      },
+      {
+        id: "CYD-011",
+        phase: "P2",
+        status: "next_up",
+        priority: "P2",
+        size: "M",
+        platform: "Shared",
+        title: "Quick multi-hour paint / copy yesterday's blocks (QoL)",
+        summary: "Reduce repetitive tapping by letting users optionally drag/swipe across consecutive hours or duplicate a previous day's layout with one tap.",
+        files: [
+          "src/features/calendar/DayColorCanvas.tsx",
+          "src/state/ColorYourDayProvider.tsx"
+        ],
+        dependencies: ["CYD-004"],
+        tags: ["ux", "productivity"],
+        acceptance: [
+          { text: "Users can fill multi-hour stretches without tedious single taps", done: false },
+          { text: "Single-tap paint/clear still works identically", done: false },
+          { text: "Respects reduced motion and keeps UI ultra-minimal", done: false }
+        ],
+        notes: ""
+      },
+
+      // PHASE 3: Post-v1 Core System (Steps 3–5)
+      {
+        id: "CYD-012",
+        phase: "P3",
+        status: "planned",
+        priority: "P1",
+        size: "L",
+        platform: "Shared",
+        title: "Step 3 — Block Your Non-Negotiables First (Recurring Templates)",
+        summary: "Let users define recurring weekly locked blocks (e.g., Mon/Wed/Fri 7 AM Health) that automatically pre-populate or lock onto their calendar.",
+        files: [
+          "src/data/database.ts",
+          "src/data/repository.ts",
+          "src/data/webRepository.ts",
+          "src/features/calendar/DayColorCanvas.tsx"
+        ],
+        dependencies: ["CYD-001", "CYD-004"],
+        tags: ["step-3", "recurring", "post-v1"],
+        acceptance: [
+          { text: "Add recurring_blocks schema table (weekday, hour, area_id, is_locked)", done: false },
+          { text: "UI to create/edit/remove weekly non-negotiable rules", done: false },
+          { text: "Day & Week views display non-negotiables clearly with subtle lock badge", done: false },
+          { text: "Covered by eval invariants and Jest tests", done: false }
+        ],
+        notes: "First major post-v1 feature from the focusedmind.co 7-step framework."
+      },
+      {
+        id: "CYD-013",
+        phase: "P3",
+        status: "planned",
+        priority: "P2",
+        size: "M",
+        platform: "Shared",
+        title: "Step 4 — Guard Your First Hour (Morning Focus Protection)",
+        summary: "Highlight the user's chosen first hour of the day with a calm visual badge and optional gentle confirmation if overwriting it with low-priority areas.",
+        files: [
+          "src/features/calendar/DayColorCanvas.tsx",
+          "src/features/areas/AreasManager.tsx"
+        ],
+        dependencies: ["CYD-012"],
+        tags: ["step-4", "focus", "post-v1"],
+        acceptance: [
+          { text: "User can designate their First Hour slot (e.g. 6 AM or 7 AM) and preferred Life Area", done: false },
+          { text: "First Hour row displays a subtle 'Guarded First Hour' marker", done: false },
+          { text: "Tone remains supportive and non-punitive if changed", done: false }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-014",
+        phase: "P3",
+        status: "planned",
+        priority: "P2",
+        size: "L",
+        platform: "Shared",
+        title: "Step 5 — Plan Your Day Around Your Energy (Energy Templates)",
+        summary: "Provide lightweight energy-curve zones (Peak / Steady / Recharge) or reusable day templates so users can match deep work and rest to their energy.",
+        files: [
+          "src/features/calendar/DayColorCanvas.tsx",
+          "src/data/repository.ts"
+        ],
+        dependencies: ["CYD-004"],
+        tags: ["step-5", "templates", "post-v1"],
+        acceptance: [
+          { text: "Save a colored day as a reusable template (e.g., High Energy / Low Energy)", done: false },
+          { text: "One-tap apply template to any uncolored or active day", done: false },
+          { text: "Optional subtle energy-zone labels alongside morning/afternoon/evening hours", done: false }
+        ],
+        notes: ""
+      },
+
+      // PHASE 4: Reflection Rituals (Steps 6–7)
+      {
+        id: "CYD-015",
+        phase: "P4",
+        status: "planned",
+        priority: "P2",
+        size: "M",
+        platform: "Shared",
+        title: "Step 6 — The 5-Minute Night Check (Tomorrow Preview Ritual)",
+        summary: "A calm, 1-screen evening check-in to review today's colors and quickly sketch tomorrow's key blocks in under 5 minutes.",
+        files: [
+          "src/app/",
+          "src/features/calendar/DayColorCanvas.tsx"
+        ],
+        dependencies: ["CYD-004"],
+        tags: ["step-6", "ritual", "post-v1"],
+        acceptance: [
+          { text: "Dedicated Night Check flow showing Today's color bar + Tomorrow's quick-paint canvas", done: false },
+          { text: "One optional short intention prompt without turning into a heavy journal", done: false },
+          { text: "Saves check-in completion locally per date_key", done: false }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-016",
+        phase: "P4",
+        status: "planned",
+        priority: "P2",
+        size: "M",
+        platform: "Shared",
+        title: "Step 7 — The Sunday Review (Weekly Reflection)",
+        summary: "Guided weekly reflection using Week Glance data: celebrate where time went, gently surface missing colors, and pick 1 adjustment for next week.",
+        files: [
+          "src/features/calendar/WeekGlanceView.tsx",
+          "src/domain/analytics.ts"
+        ],
+        dependencies: ["CYD-005", "CYD-015"],
+        tags: ["step-7", "reflection", "post-v1"],
+        acceptance: [
+          { text: "Summarizes weekly hours per area and highlights missing colors kindly", done: false },
+          { text: "Allows recording 1 focus adjustment for the upcoming week", done: false },
+          { text: "Persists past Sunday Reviews by week start date", done: false }
+        ],
+        notes: ""
+      },
+
+      // PHASE 5: Supabase Backend & Cloud Sync
+      {
+        id: "CYD-017",
+        phase: "P5",
+        status: "postponed",
+        priority: "P2",
+        size: "M",
+        platform: "Backend",
+        title: "Supabase project setup & Postgres schema with RLS",
+        summary: "Create Supabase project and SQL migrations mirroring life_areas, day_blocks, app_metadata (and any Step 3–7 tables) with strict Row Level Security.",
+        files: [
+          "supabase/migrations/"
+        ],
+        dependencies: ["CYD-001"],
+        tags: ["supabase", "postgres", "rls"],
+        acceptance: [
+          { text: "Postgres tables created with user_id foreign keys and timestamps", done: false },
+          { text: "Row Level Security (RLS) restricts every row to auth.uid() = user_id", done: false },
+          { text: "Indexes added on (user_id, date_key) for fast day/week queries", done: false }
+        ],
+        notes: "Postponed until local feature set is settled so schema migrations stay clean."
+      },
+      {
+        id: "CYD-018",
+        phase: "P5",
+        status: "postponed",
+        priority: "P2",
+        size: "M",
+        platform: "Shared",
+        title: "Supabase Auth (Personal account sign-in & session persistence)",
+        summary: "Add lightweight sign-in (magic link or OAuth) with guest/local-only mode still supported so first-time onboarding stays zero-friction.",
+        files: [
+          "src/lib/supabase.ts",
+          "src/app/areas.tsx"
+        ],
+        dependencies: ["CYD-017"],
+        tags: ["supabase", "auth"],
+        acceptance: [
+          { text: "App remains usable immediately without forcing login first", done: false },
+          { text: "Optional 'Sign in to sync' flow persists sessions across reloads", done: false },
+          { text: "Sign-out cleanly clears remote session without losing local data", done: false }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-019",
+        phase: "P5",
+        status: "postponed",
+        priority: "P2",
+        size: "L",
+        platform: "Shared",
+        title: "Supabase repository & local-first sync engine",
+        summary: "Implement a Supabase-backed repository (or local-first write-through sync) behind the existing ColorYourDayRepository interface.",
+        files: [
+          "src/data/supabaseRepository.ts",
+          "src/data/createDefaultRepository.ts",
+          "src/data/createDefaultRepository.web.ts"
+        ],
+        dependencies: ["CYD-017", "CYD-018"],
+        tags: ["supabase", "sync", "offline-first"],
+        acceptance: [
+          { text: "Implements the same repository contract without rewriting UI components", done: false },
+          { text: "Changes sync across Web and Android devices reliably", done: false },
+          { text: "Handles offline edits gracefully and reconciles on reconnect", done: false }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-020",
+        phase: "P5",
+        status: "postponed",
+        priority: "P2",
+        size: "S",
+        platform: "Shared",
+        title: "Environment variables & local/prod config hygiene",
+        summary: "Configure EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY with .env.example and ensure secrets stay gitignored.",
+        files: [
+          ".env.example",
+          ".gitignore"
+        ],
+        dependencies: ["CYD-017"],
+        tags: ["config", "security"],
+        acceptance: [
+          { text: ".env.local is gitignored and .env.example documents required keys", done: false },
+          { text: "App gracefully falls back to local-only mode when Supabase env vars are absent", done: false }
+        ],
+        notes: ""
+      },
+
+      // PHASE 6: Vercel Deployment & Android Release (Last)
+      {
+        id: "CYD-021",
+        phase: "P6",
+        status: "postponed",
+        priority: "P3",
+        size: "S",
+        platform: "Web",
+        title: "Expo Web export & Vercel SPA routing configuration",
+        summary: "Configure app.json web output ('single' SPA or Vercel server adapter) and vercel.json rewrites so Expo Router deep links (/areas, /onboarding) work cleanly.",
+        files: [
+          "app.json",
+          "vercel.json",
+          "package.json"
+        ],
+        dependencies: ["CYD-010"],
+        tags: ["vercel", "expo-web", "deploy"],
+        acceptance: [
+          { text: "npx expo export --platform web succeeds cleanly into dist/", done: false },
+          { text: "Direct navigation to /areas and /onboarding does not 404 on Vercel", done: false }
+        ],
+        notes: "Postponed to last per user decision."
+      },
+      {
+        id: "CYD-022",
+        phase: "P6",
+        status: "postponed",
+        priority: "P3",
+        size: "S",
+        platform: "Web",
+        title: "Vercel production deployment & Supabase URL allowlist",
+        summary: "Connect GitHub repo to Vercel, configure production env vars, add Vercel domain to Supabase Auth redirect URLs, and run a full live smoke test.",
+        files: [
+          "vercel.json",
+          "handoff.md"
+        ],
+        dependencies: ["CYD-019", "CYD-020", "CYD-021"],
+        tags: ["vercel", "production", "smoke-test"],
+        acceptance: [
+          { text: "Production URL builds and serves Color Your Day cleanly on desktop & mobile browsers", done: false },
+          { text: "Auth login, painting hours, and reload persistence verified on live URL", done: false }
+        ],
+        notes: ""
+      },
+      {
+        id: "CYD-023",
+        phase: "P6",
+        status: "postponed",
+        priority: "P2",
+        size: "S",
+        platform: "Android",
+        title: "On-device Android visual QA & cold-restart SQLite verification",
+        summary: "Run npm run android on an emulator or physical device to verify visual spacing, touch targets, and native SQLite persistence across full app kills.",
+        files: [
+          "handoff.md"
+        ],
+        dependencies: ["CYD-008"],
+        tags: ["android", "qa", "sqlite"],
+        acceptance: [
+          { text: "Onboarding, Day Canvas, Week Glance, and Areas verified visually on Android", done: false },
+          { text: "Painted blocks survive force-stop and cold relaunch", done: false }
+        ],
+        notes: "Carried over from handoff.md verification note."
+      },
+      {
+        id: "CYD-024",
+        phase: "P6",
+        status: "postponed",
+        priority: "P3",
+        size: "M",
+        platform: "Android",
+        title: "Android release prep (Package ID, icons, EAS build)",
+        summary: "Replace legacy com.lifetimevault.app package ID and lifetimevault scheme with Color Your Day identifiers before building a distributable APK/AAB.",
+        files: [
+          "app.json"
+        ],
+        dependencies: ["CYD-023"],
+        tags: ["android", "release", "eas"],
+        acceptance: [
+          { text: "Android package ID and URL scheme updated for Color Your Day", done: false },
+          { text: "Adaptive icon and splash screen verified on Android", done: false },
+          { text: "Signed preview APK/AAB installs cleanly", done: false }
+        ],
+        notes: ""
+      }
+    ];
+
+    // State
+    let state = {
+      tickets: loadTickets(),
+      statusOrder: loadStatusOrder(),
+      view: "board", // 'board' | 'table'
+      phaseFilter: "all",
+      statusFilter: "all",
+      priorityFilter: "all",
+      search: "",
+      activeTicketId: null
+    };
+
+    function loadTickets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_TICKETS);
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || saved.length === 0) return structuredClone(DEFAULT_TICKETS);
+        // Merge saved edits onto defaults so any newly added default tickets still appear
+        const savedMap = new Map(saved.map(t => [t.id, t]));
+        return DEFAULT_TICKETS.map(def => {
+          const hit = savedMap.get(def.id);
+          if (!hit) return structuredClone(def);
+          return {
+            ...structuredClone(def),
+            status: hit.status ?? def.status,
+            priority: hit.priority ?? def.priority,
+            notes: typeof hit.notes === "string" ? hit.notes : def.notes,
+            acceptance: def.acceptance.map((item, idx) => ({
+              text: item.text,
+              done: hit.acceptance?.[idx]?.done ?? item.done
+            }))
+          };
+        });
+      } catch {
+        return structuredClone(DEFAULT_TICKETS);
+      }
+    }
+
+    function loadStatusOrder() {
+      const defaultOrder = STATUSES.map(s => s.id);
+      try {
+        const raw = localStorage.getItem(ORDER_STORAGE_KEY);
+        if (!raw) return defaultOrder;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return defaultOrder;
+        const valid = parsed.filter(id => defaultOrder.includes(id));
+        const missing = defaultOrder.filter(id => !valid.includes(id));
+        return [...valid, ...missing];
+      } catch {
+        return defaultOrder;
+      }
+    }
+
+    function saveStatusOrder() {
+      try {
+        localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(state.statusOrder));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function getOrderedStatuses() {
+      return state.statusOrder.map(id => getStatus(id));
+    }
+
+    function syncStatusFilterDropdown() {
+      const sel = document.getElementById("statusFilter");
+      const current = state.statusFilter;
+      sel.innerHTML = `<option value="all">All Statuses</option>` +
+        getOrderedStatuses().map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      sel.value = current;
+    }
+
+    function saveTickets() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tickets));
+      } catch {
+        // Ignore storage quota / private mode errors
+      }
+    }
+
+    function getPhase(phaseId) {
+      return PHASES.find(p => p.id === phaseId) || PHASES[0];
+    }
+
+    function getStatus(statusId) {
+      return STATUSES.find(s => s.id === statusId) || STATUSES[0];
+    }
+
+    function getFilteredTickets() {
+      const q = state.search.trim().toLowerCase();
+      return state.tickets.filter(t => {
+        if (state.phaseFilter !== "all" && t.phase !== state.phaseFilter) return false;
+        if (state.statusFilter !== "all" && t.status !== state.statusFilter) return false;
+        if (state.priorityFilter !== "all" && t.priority !== state.priorityFilter) return false;
+        if (q) {
+          const hay = [
+            t.id, t.title, t.summary, t.platform, t.notes,
+            ...(t.tags || []), ...(t.files || [])
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSummary() {
+      const total = state.tickets.length;
+      const counts = Object.fromEntries(STATUSES.map(s => [s.id, 0]));
+      for (const t of state.tickets) counts[t.status] = (counts[t.status] || 0) + 1;
+
+      const donePct = total ? Math.round((counts.done / total) * 100) : 0;
+      document.getElementById("overallPct").textContent = `${donePct}% (${counts.done}/${total})`;
+
+      // Multi-segment bar (fills from Done on the left to Postponed on the right)
+      const bar = document.getElementById("overallBar");
+      bar.innerHTML = [...STATUSES].reverse().map(s => {
+        const w = total ? (counts[s.id] / total) * 100 : 0;
+        return `<div class="progress-seg" style="width:${w}%; background:${s.color};" title="${s.label}: ${counts[s.id]}"></div>`;
+      }).join("");
+
+      // KPI chips (follow current column order)
+      const kpiRow = document.getElementById("kpiRow");
+      kpiRow.innerHTML = getOrderedStatuses().map(s => `
+        <div class="kpi" data-kpi-status="${s.id}" title="Filter by ${s.label}">
+          <div class="kpi-num" style="color:${s.color}">${counts[s.id]}</div>
+          <div class="kpi-label">${s.label}</div>
+        </div>
+      `).join("");
+
+      kpiRow.querySelectorAll(".kpi").forEach(el => {
+        el.addEventListener("click", () => {
+          const st = el.getAttribute("data-kpi-status");
+          state.statusFilter = state.statusFilter === st ? "all" : st;
+          document.getElementById("statusFilter").value = state.statusFilter;
+          render();
+        });
+      });
+
+      // Phase chips
+      const phasesGrid = document.getElementById("phasesGrid");
+      phasesGrid.innerHTML = PHASES.map(p => {
+        const pt = state.tickets.filter(t => t.phase === p.id);
+        const pd = pt.filter(t => t.status === "done").length;
+        const pct = pt.length ? Math.round((pd / pt.length) * 100) : 0;
+        const active = state.phaseFilter === p.id ? "active" : "";
+        return `
+          <button class="phase-chip ${active}" data-phase="${p.id}">
+            <div class="phase-chip-top">
+              <span class="phase-name">
+                <span class="phase-dot" style="background:${p.color}"></span>
+                ${p.short}
+              </span>
+              <span class="phase-count">${pd}/${pt.length}</span>
+            </div>
+            <div style="font-size:0.71rem; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${p.name.replace(/^Phase \d+ · /, "")}
+            </div>
+            <div class="phase-mini-bar">
+              <div class="phase-mini-fill" style="width:${pct}%; background:${p.color}"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      phasesGrid.querySelectorAll(".phase-chip").forEach(el => {
+        el.addEventListener("click", () => {
+          const pid = el.getAttribute("data-phase");
+          state.phaseFilter = state.phaseFilter === pid ? "all" : pid;
+          render();
+        });
+      });
+    }
+
+    function acCounts(ticket) {
+      const total = ticket.acceptance.length;
+      const done = ticket.acceptance.filter(a => a.done).length;
+      return { done, total };
+    }
+
+    let dragPayload = null;
+
+    function renderBoard(filtered) {
+      const mount = document.getElementById("viewMount");
+      const colsHtml = getOrderedStatuses().map(st => {
+        const items = filtered.filter(t => t.status === st.id);
+        const cardsHtml = items.length
+          ? items.map(t => {
+              const ph = getPhase(t.phase);
+              const ac = acCounts(t);
+              const selected = state.activeTicketId === t.id ? "selected" : "";
+              return `
+                <article class="ticket-card ${selected}" draggable="true" data-ticket-id="${t.id}" style="border-left-color:${ph.color}">
+                  <div class="ticket-top">
+                    <span class="ticket-id">${t.id}</span>
+                    <span class="priority-pill p-${t.priority}">${t.priority}</span>
+                  </div>
+                  <h3 class="ticket-title">${escapeHtml(t.title)}</h3>
+                  <div class="ticket-meta">
+                    <span class="tag">${ph.short}</span>
+                    <span class="tag">${t.platform}</span>
+                    <span class="tag">${t.size}</span>
+                    <span class="ac-progress" title="Acceptance criteria">✓ ${ac.done}/${ac.total}</span>
+                  </div>
+                </article>
+              `;
+            }).join("")
+          : `<div class="empty-state">Drop a ticket here</div>`;
+
+        return `
+          <div class="column" data-col-status="${st.id}">
+            <div class="col-header" draggable="true" data-col-drag="${st.id}" title="Drag to reorder category">
+              <span class="col-title">
+                <span class="col-grip" aria-hidden="true">⋮⋮</span>
+                <span class="phase-dot" style="background:${st.color}"></span>
+                ${st.label}
+              </span>
+              <span class="col-badge">${items.length}</span>
+            </div>
+            <div class="ticket-stack">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      mount.innerHTML = `<div class="board">${colsHtml}</div>`;
+      bindTicketClicks();
+      bindBoardDragAndDrop();
+    }
+
+    function bindBoardDragAndDrop() {
+      // 1. Ticket dragging across status columns
+      document.querySelectorAll(".ticket-card[draggable='true']").forEach(card => {
+        card.addEventListener("dragstart", e => {
+          const ticketId = card.getAttribute("data-ticket-id");
+          dragPayload = { type: "ticket", id: ticketId };
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", `ticket:${ticketId}`);
+          card.classList.add("dragging");
+        });
+
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          dragPayload = null;
+          document.querySelectorAll(".column").forEach(c => {
+            c.classList.remove("drag-over", "col-drag-over", "dragging-col");
+          });
+        });
+      });
+
+      // 2. Category (column) header dragging to reorder columns
+      document.querySelectorAll(".col-header[draggable='true']").forEach(header => {
+        header.addEventListener("dragstart", e => {
+          const statusId = header.getAttribute("data-col-drag");
+          dragPayload = { type: "column", id: statusId };
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", `column:${statusId}`);
+          const col = header.closest(".column");
+          if (col) col.classList.add("dragging-col");
+        });
+
+        header.addEventListener("dragend", () => {
+          dragPayload = null;
+          document.querySelectorAll(".column").forEach(c => {
+            c.classList.remove("drag-over", "col-drag-over", "dragging-col");
+          });
+        });
+      });
+
+      // 3. Column drop targets (handles both ticket moves and category reordering)
+      document.querySelectorAll(".column[data-col-status]").forEach(col => {
+        const targetStatus = col.getAttribute("data-col-status");
+
+        col.addEventListener("dragover", e => {
+          if (!dragPayload) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          if (dragPayload.type === "ticket") {
+            col.classList.add("drag-over");
+          } else if (dragPayload.type === "column" && dragPayload.id !== targetStatus) {
+            col.classList.add("col-drag-over");
+          }
+        });
+
+        col.addEventListener("dragleave", e => {
+          if (!col.contains(e.relatedTarget)) {
+            col.classList.remove("drag-over", "col-drag-over");
+          }
+        });
+
+        col.addEventListener("drop", e => {
+          e.preventDefault();
+          col.classList.remove("drag-over", "col-drag-over");
+          if (!dragPayload) return;
+
+          if (dragPayload.type === "ticket") {
+            const ticket = state.tickets.find(t => t.id === dragPayload.id);
+            if (ticket && ticket.status !== targetStatus) {
+              ticket.status = targetStatus;
+              saveTickets();
+              if (state.activeTicketId === ticket.id) renderDrawer();
+              render();
+            }
+          } else if (dragPayload.type === "column" && dragPayload.id !== targetStatus) {
+            const order = [...state.statusOrder];
+            const fromIdx = order.indexOf(dragPayload.id);
+            const toIdx = order.indexOf(targetStatus);
+            if (fromIdx !== -1 && toIdx !== -1) {
+              const [moved] = order.splice(fromIdx, 1);
+              order.splice(toIdx, 0, moved);
+              state.statusOrder = order;
+              saveStatusOrder();
+              syncStatusFilterDropdown();
+              if (state.activeTicketId) renderDrawer();
+              render();
+            }
+          }
+          dragPayload = null;
+        });
+      });
+    }
+
+    function renderTable(filtered) {
+      const mount = document.getElementById("viewMount");
+      if (filtered.length === 0) {
+        mount.innerHTML = `<div class="card empty-state">No tickets match the current filters.</div>`;
+        return;
+      }
+
+      let rowsHtml = "";
+      for (const ph of PHASES) {
+        const group = filtered.filter(t => t.phase === ph.id);
+        if (group.length === 0) continue;
+        const doneCount = group.filter(t => t.status === "done").length;
+        rowsHtml += `
+          <tr class="phase-group-row">
+            <td colspan="7">
+              <span style="display:inline-flex; align-items:center; gap:8px;">
+                <span class="phase-dot" style="background:${ph.color}"></span>
+                ${ph.name}
+                <span style="color:var(--ink-muted); font-weight:600;">(${doneCount}/${group.length} done)</span>
+              </span>
+            </td>
+          </tr>
+        `;
+        for (const t of group) {
+          const st = getStatus(t.status);
+          const ac = acCounts(t);
+          rowsHtml += `
+            <tr class="ticket-row" data-ticket-id="${t.id}">
+              <td><span class="ticket-id">${t.id}</span></td>
+              <td style="font-weight:650;">${escapeHtml(t.title)}</td>
+              <td><span class="status-badge st-${t.status}">${st.label}</span></td>
+              <td><span class="priority-pill p-${t.priority}">${t.priority}</span></td>
+              <td><span class="tag">${t.platform}</span></td>
+              <td><span class="tag">${t.size}</span></td>
+              <td style="white-space:nowrap; color:var(--ink-muted); font-weight:600;">✓ ${ac.done}/${ac.total}</td>
+            </tr>
+          `;
+        }
+      }
+
+      mount.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Platform</th>
+                <th>Size</th>
+                <th>Checklist</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      bindTicketClicks();
+    }
+
+    function bindTicketClicks() {
+      document.querySelectorAll("[data-ticket-id]").forEach(el => {
+        el.addEventListener("click", () => {
+          openTicket(el.getAttribute("data-ticket-id"));
+        });
+      });
+    }
+
+    function openTicket(ticketId) {
+      state.activeTicketId = ticketId;
+      renderDrawer();
+      document.getElementById("drawerBackdrop").classList.add("open");
+      render();
+    }
+
+    function closeDrawer() {
+      state.activeTicketId = null;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      render();
+    }
+
+    function stepTicket(delta) {
+      if (!state.activeTicketId) return;
+      const list = getFilteredTickets();
+      const idx = list.findIndex(t => t.id === state.activeTicketId);
+      if (idx === -1) return;
+      const next = list[(idx + delta + list.length) % list.length];
+      if (next) openTicket(next.id);
+    }
+
+    function renderDrawer() {
+      const t = state.tickets.find(x => x.id === state.activeTicketId);
+      if (!t) return;
+      const ph = getPhase(t.phase);
+      const body = document.getElementById("drawerBody");
+
+      const statusOpts = getOrderedStatuses().map(s =>
+        `<option value="${s.id}" ${t.status === s.id ? "selected" : ""}>${s.label}</option>`
+      ).join("");
+
+      const prioOpts = ["P0", "P1", "P2", "P3"].map(p =>
+        `<option value="${p}" ${t.priority === p ? "selected" : ""}>${p}</option>`
+      ).join("");
+
+      const acHtml = t.acceptance.map((item, idx) => `
+        <li class="${item.done ? "checked" : ""}" data-ac-idx="${idx}">
+          <input type="checkbox" ${item.done ? "checked" : ""} aria-label="Toggle acceptance criterion" />
+          <span>${escapeHtml(item.text)}</span>
+        </li>
+      `).join("");
+
+      const filesHtml = t.files.length
+        ? t.files.map(f => `<span class="file-pill">${escapeHtml(f)}</span>`).join("")
+        : `<span style="color:var(--ink-subtle); font-size:0.84rem;">TBD</span>`;
+
+      const depsHtml = t.dependencies.length
+        ? t.dependencies.map(d => `<button class="dep-btn" data-jump-id="${d}">${d}</button>`).join("")
+        : `<span style="color:var(--ink-subtle); font-size:0.84rem;">None</span>`;
+
+      const tagsHtml = t.tags.map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join("");
+
+      body.innerHTML = `
+        <div class="drawer-id-row">
+          <span class="ticket-id" style="font-size:0.86rem;">${t.id}</span>
+          <span class="tag" style="border-color:${ph.color}; color:var(--ink);">${ph.name}</span>
+          <span class="tag">${t.platform}</span>
+          <span class="tag">Size: ${t.size}</span>
+        </div>
+
+        <h2 class="drawer-title" id="drawerTitle">${escapeHtml(t.title)}</h2>
+
+        <div class="drawer-controls">
+          <div class="control-field">
+            <label for="drawerStatus">Status</label>
+            <select id="drawerStatus">${statusOpts}</select>
+          </div>
+          <div class="control-field">
+            <label for="drawerPriority">Priority</label>
+            <select id="drawerPriority">${prioOpts}</select>
+          </div>
+          <div class="control-field">
+            <label>Checklist</label>
+            <div class="static-val">✓ ${acCounts(t).done} of ${acCounts(t).total} done</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Goal &amp; Scope</h3>
+          <p>${escapeHtml(t.summary)}</p>
+        </div>
+
+        <div class="section">
+          <h3>Acceptance Criteria</h3>
+          <ul class="checklist">${acHtml}</ul>
+        </div>
+
+        <div class="section">
+          <h3>Key Files / Modules</h3>
+          <div class="file-list">${filesHtml}</div>
+        </div>
+
+        <div class="section">
+          <h3>Dependencies</h3>
+          <div class="dep-list">${depsHtml}</div>
+        </div>
+
+        <div class="section">
+          <h3>Tags</h3>
+          <div class="file-list">${tagsHtml}</div>
+        </div>
+
+        <div class="section">
+          <h3>Notes (auto-saved locally)</h3>
+          <textarea class="notes-area" id="drawerNotes" placeholder="Add implementation notes, decisions, or links...">${escapeHtml(t.notes || "")}</textarea>
+        </div>
+      `;
+
+      document.getElementById("drawerStatus").addEventListener("change", e => {
+        t.status = e.target.value;
+        saveTickets();
+        render();
+        renderDrawer();
+      });
+
+      document.getElementById("drawerPriority").addEventListener("change", e => {
+        t.priority = e.target.value;
+        saveTickets();
+        render();
+        renderDrawer();
+      });
+
+      body.querySelectorAll("[data-ac-idx]").forEach(li => {
+        li.addEventListener("click", e => {
+          const idx = Number(li.getAttribute("data-ac-idx"));
+          if (e.target.tagName !== "INPUT") {
+            t.acceptance[idx].done = !t.acceptance[idx].done;
+          } else {
+            t.acceptance[idx].done = e.target.checked;
+          }
+          saveTickets();
+          render();
+          renderDrawer();
+        });
+      });
+
+      body.querySelectorAll("[data-jump-id]").forEach(btn => {
+        btn.addEventListener("click", () => openTicket(btn.getAttribute("data-jump-id")));
+      });
+
+      document.getElementById("drawerNotes").addEventListener("input", e => {
+        t.notes = e.target.value;
+        saveTickets();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      renderSummary();
+      const filtered = getFilteredTickets();
+      document.getElementById("resultsMeta").textContent =
+        `Showing ${filtered.length} of ${state.tickets.length} tickets`;
+
+      if (state.view === "board") {
+        renderBoard(filtered);
+      } else {
+        renderTable(filtered);
+      }
+    }
+
+    // Event wiring
+    document.getElementById("viewBoardBtn").addEventListener("click", () => {
+      state.view = "board";
+      document.getElementById("viewBoardBtn").classList.add("active");
+      document.getElementById("viewTableBtn").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("viewTableBtn").addEventListener("click", () => {
+      state.view = "table";
+      document.getElementById("viewTableBtn").classList.add("active");
+      document.getElementById("viewBoardBtn").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("statusFilter").addEventListener("change", e => {
+      state.statusFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById("priorityFilter").addEventListener("change", e => {
+      state.priorityFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      state.phaseFilter = "all";
+      state.statusFilter = "all";
+      state.priorityFilter = "all";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("statusFilter").value = "all";
+      document.getElementById("priorityFilter").value = "all";
+      render();
+    });
+
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("prevTicketBtn").addEventListener("click", () => stepTicket(-1));
+    document.getElementById("nextTicketBtn").addEventListener("click", () => stepTicket(1));
+
+    document.getElementById("drawerBackdrop").addEventListener("click", e => {
+      if (e.target.id === "drawerBackdrop") closeDrawer();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!state.activeTicketId) return;
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") {
+        if (e.key === "Escape") closeDrawer();
+        return;
+      }
+      if (e.key === "Escape") closeDrawer();
+      if (e.key === "ArrowLeft") stepTicket(-1);
+      if (e.key === "ArrowRight") stepTicket(1);
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.tickets, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "color-your-day-tickets.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset all local status, checklist, column order, and note edits back to the default project snapshot?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(ORDER_STORAGE_KEY);
+      state.tickets = structuredClone(DEFAULT_TICKETS);
+      state.statusOrder = STATUSES.map(s => s.id);
+      syncStatusFilterDropdown();
+      if (state.activeTicketId) renderDrawer();
+      render();
+    });
+
+    syncStatusFilterDropdown();
+    render();
+  </script>
+</body>
+</html>

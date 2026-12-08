@@ -1,5 +1,9 @@
 # Repository Guidance — Color Your Day
 
+## Session Start Reminder
+
+At the start of every new session, read [handoff.md](handoff.md) and briefly remind the user of any pending items, open verification checks, or deferred next steps before proceeding with the request (unless the user explicitly asks to skip it).
+
 ## Product Context
 
 This repository contains **Color Your Day**, a simple, local-first Android app (React Native + Expo + TypeScript + Expo Router + SQLite) for coloring your day and week by Life Area.
