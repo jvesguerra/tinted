@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import type { DayBlock, LifeArea } from '../../domain/types';
-import { DayColorCanvas } from './DayColorCanvas';
+import { DayColorCanvas, findHourAtPoint, resolveDropAreaId } from './DayColorCanvas';
 import { WeekGlanceView } from './WeekGlanceView';
 
 const AREAS: LifeArea[] = [
@@ -43,6 +43,21 @@ describe('DayColorCanvas', () => {
     await fireEvent.press(screen.getByLabelText('Select Health brush'));
     await fireEvent.press(screen.getByLabelText('9 AM, colored Work. Tap to change or clear.'));
     expect(onPaintHour).toHaveBeenCalledWith('2026-12-08', 9, 'health');
+  });
+
+  it('hit-tests dropped category coordinates and resolves brush drops', () => {
+    const rects = [
+      { hour: 8, x: 64, y: 200, width: 280, height: 48 },
+      { hour: 9, x: 64, y: 254, width: 280, height: 48 },
+    ];
+
+    expect(findHourAtPoint(rects, 120, 220)).toBe(8);
+    expect(findHourAtPoint(rects, 120, 275)).toBe(9);
+    expect(findHourAtPoint(rects, 120, 100)).toBeNull();
+    expect(findHourAtPoint(rects, 20, 220)).toBeNull();
+
+    expect(resolveDropAreaId('health')).toBe('health');
+    expect(resolveDropAreaId('__erase__')).toBeNull();
   });
 });
 
